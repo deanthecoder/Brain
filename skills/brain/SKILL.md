@@ -1,6 +1,6 @@
 ---
 name: brain
-description: Use the Brain command-line memory store when the user refers to "my brain" or asks Codex to remember, add, ask, check, search, recall, review, improve, tidy, or forget information in their brain. Trigger for phrases such as "ask my brain", "add to my brain", "remember in my brain", "check my brain", "what does my brain know", "review my brain", and "tidy my brain". Do not trigger merely because a software project or general discussion mentions brains.
+description: Use the Brain command-line memory store when the user refers to "my brain" or asks Codex to remember, add, ask, check, search, recall, review, improve, tidy, replace, or forget information in their brain. Trigger for phrases such as "ask my brain", "add to my brain", "remember in my brain", "check my brain", "what does my brain know", "review my brain", and "tidy my brain". Do not trigger merely because a software project or general discussion mentions brains.
 ---
 
 # Brain
@@ -59,14 +59,23 @@ Treat "review my brain", "improve my brain", and "tidy my brain" as a read-only 
 
 When recommending tag consolidation, name the tag to keep, tags to replace, affected entry IDs, and resulting replacement text. Aim for one to three useful tags per entry; fewer is better when ordinary recall already works.
 
-Brain recognizes hashtags in remembered text as tags and removes them from the clean display text while retaining the verbatim input. It does not yet expose untag or revise commands. Describe unsupported recommendations without claiming they were applied. For an approved consolidation or revision that can be represented safely with current commands:
+Brain recognizes hashtags in remembered text as tags and removes them from the clean display text while retaining the verbatim input. For an approved consolidation or revision:
 
-1. Add the approved replacement text first with `brain add <text> --json`.
-2. Verify that the new entry succeeded and retain its ID.
-3. Forget the replaced entry IDs with `brain forget <id> [<id> ...] --json`.
-4. Report the new ID and forgotten IDs.
+1. Replace each approved entry with `brain replace <id> <text> --json`.
+2. Verify that each replacement succeeded.
+3. Report the old and new IDs.
 
 Never perform this replacement sequence without explicit approval. Apply only the numbered suggestions the user approves, and rerun `brain tags --json` afterward to report the resulting vocabulary when tags changed.
+
+## Replace
+
+Require an exact entry ID or explicit confirmation of the identified entry and the complete new content before running:
+
+```text
+brain replace <id> <new content> --json
+```
+
+Replacement creates a new entry and forgets the old ID. Report both the replaced ID and the new entry ID. Do not retry unless the command clearly did not complete.
 
 ## Forget
 

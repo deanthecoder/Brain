@@ -94,6 +94,14 @@ brain forget 88e961720efc3bcf 741abc98cc2d15e0
 
 Forgotten entries are synchronized as tombstones, so another computer will not restore them.
 
+Replace an existing memory by ID while applying the usual parsing for people, tags, references, URLs, and attachments:
+
+```bash
+brain replace 88e961720efc3bcf This is the new content #updated
+```
+
+Replacement creates a new immutable entry with a new ID, then forgets the old entry. Add `--json` to receive both the replaced ID and the new entry.
+
 Export active memory text and metadata to a readable JSON file for backup or use with another tool:
 
 ```bash
@@ -174,6 +182,7 @@ brain attachments prune [--dry-run]
 brain todos                  Show remembered todos
 brain stats                  Show memory and storage statistics
 brain forget <id> [<id> ...] Forget one or more entries
+brain replace <id> <text>    Replace an entry's content
 brain extract <id> [--to <folder>]
                              Extract an entry's attachments
 brain export <file>          Export active entries as JSON

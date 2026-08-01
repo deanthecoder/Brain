@@ -81,6 +81,7 @@ internal sealed class BrainApp
                 "todo" or "todos" => Todos(json),
                 "stats" => Stats(json),
                 "forget" => Forget(args[1..], json),
+                "replace" => Replace(args[1..], json),
                 "extract" => Extract(args[1..], json),
                 "export" => Export(args[1..], json),
                 "path" => Path(json),
@@ -110,48 +111,19 @@ internal sealed class BrainApp
     private int Add(string[] words, bool json)
     {
         var text = JoinWords(words);
-        if (string.IsNullOrWhiteSpace(text))
-            throw new BrainUsageException("Nothing to remember.");
-
-        var existingEntry = m_store.FindByOriginalText(text);
-        if (existingEntry != null)
+        var entry = Remember(text, out var created);
+        if (!created)
         {
             if (json)
-                WriteJson(existingEntry);
+                WriteJson(entry);
             else
             {
-                Markdown.Write($"**Already remembered.**  id {existingEntry.Id}");
+                Markdown.Write($"**Already remembered.**  id {entry.Id}");
                 Console.WriteLine();
             }
 
             return 0;
         }
-
-        var fileAnalysis = BrainFileParser.Analyse(text);
-        if (string.IsNullOrWhiteSpace(fileAnalysis.Text))
-            throw new BrainUsageException("An attachment needs some text to describe it.");
-
-        var attachments = fileAnalysis.Files.Select(m_store.StoreAttachment).ToArray();
-        var people = m_store.LoadPeople();
-        var analysis = BrainParser.Analyse(fileAnalysis.Text, people);
-
-        var entry = new BrainEntry(
-            BrainIds.NewId(),
-            DateTimeOffset.Now,
-            analysis.Text,
-            analysis.Context,
-            analysis.ContextReason,
-            analysis.People.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-            analysis.References.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-            analysis.Urls.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-            analysis.EmailAddresses.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-            analysis.IsTodo,
-            analysis.Tags.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
-            text,
-            attachments);
-
-        m_store.Append(entry);
-        m_hasChanges = true;
 
         if (json)
         {
@@ -190,6 +162,47 @@ internal sealed class BrainApp
             Console.WriteLine($"Attachment: {attachment.FileName} ({FormatSize(attachment.Size)})");
 
         return 0;
+    }
+
+    private BrainEntry Remember(string text, out bool created)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            throw new BrainUsageException("Nothing to remember.");
+
+        var existingEntry = m_store.FindByOriginalText(text);
+        if (existingEntry != null)
+        {
+            created = false;
+            return existingEntry;
+        }
+
+        var fileAnalysis = BrainFileParser.Analyse(text);
+        if (string.IsNullOrWhiteSpace(fileAnalysis.Text))
+            throw new BrainUsageException("An attachment needs some text to describe it.");
+
+        var attachments = fileAnalysis.Files.Select(m_store.StoreAttachment).ToArray();
+        var people = m_store.LoadPeople();
+        var analysis = BrainParser.Analyse(fileAnalysis.Text, people);
+
+        var entry = new BrainEntry(
+            BrainIds.NewId(),
+            DateTimeOffset.Now,
+            analysis.Text,
+            analysis.Context,
+            analysis.ContextReason,
+            analysis.People.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
+            analysis.References.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
+            analysis.Urls.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
+            analysis.EmailAddresses.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
+            analysis.IsTodo,
+            analysis.Tags.Order(StringComparer.OrdinalIgnoreCase).ToArray(),
+            text,
+            attachments);
+
+        m_store.Append(entry);
+        m_hasChanges = true;
+        created = true;
+        return entry;
     }
 
     private int Recall(string[] words, bool json)
@@ -379,6 +392,34 @@ internal sealed class BrainApp
         else
             foreach (var id in ids)
                 Console.WriteLine($"Forgotten {id}.");
+
+        return 0;
+    }
+
+    private int Replace(string[] args, bool json)
+    {
+        if (args.Length < 2 || string.IsNullOrWhiteSpace(args[0]))
+            throw new BrainUsageException("Replace expects an entry ID and new content.");
+
+        var replacedId = args[0].Trim();
+        var original = m_store.FindEntry(replacedId);
+        if (original == null)
+            throw new BrainUsageException($"Entry not found: {replacedId}");
+
+        var replacement = Remember(JoinWords(args[1..]), out _);
+        if (replacement.Id == original.Id)
+            throw new BrainUsageException("Replacement content is unchanged.");
+
+        m_store.Forget(replacedId);
+        m_hasChanges = true;
+
+        if (json)
+            WriteJson(new { replacedId, entry = replacement });
+        else
+        {
+            Markdown.Write($"**Replaced.**  id {replacement.Id}");
+            Console.WriteLine();
+        }
 
         return 0;
     }
@@ -725,6 +766,7 @@ internal sealed class BrainApp
             | `brain todos` | Show remembered todos |
             | `brain stats` | Show memory and storage statistics |
             | `brain forget <id> [<id> ...]` | Forget one or more entries |
+            | `brain replace <id> <text>` | Replace an entry's content |
             | `brain extract <id> [--to <folder>]` | Extract an entry's attachments |
             | `brain export <file>` | Export active entries as JSON |
             | `brain path` | Show the storage path |

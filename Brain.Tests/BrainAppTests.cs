@@ -301,6 +301,27 @@ public sealed class BrainAppTests
     }
 
     [Test]
+    public void GivenReplacementContentCheckOldEntryIsForgottenAndNewEntryIsReturned()
+    {
+        using var home = new TempDirectory();
+        var store = StoreMatchingEntries(home, 1);
+        var app = new BrainApp(store, _ => new TestSynchroniser { IsPullDue = false });
+
+        var result = RunJson(app, ["replace", "entry-0", "This", "is", "the", "new", "content", "#updated", "--json"]);
+        var replacement = store.LoadEntries().Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.GetProperty("replacedId").GetString(), Is.EqualTo("entry-0"));
+            Assert.That(result.GetProperty("entry").GetProperty("id").GetString(), Is.EqualTo(replacement.Id));
+            Assert.That(replacement.Id, Is.Not.EqualTo("entry-0"));
+            Assert.That(replacement.Text, Is.EqualTo("This is the new content"));
+            Assert.That(replacement.Tags, Is.EqualTo(new[] { "updated" }));
+            Assert.That(store.GetSyncFiles().Select(x => x.Name), Does.Contain("forgotten-entry-0.json"));
+        });
+    }
+
+    [Test]
     public void GivenTagsCheckTableUsesColumnsWithoutHashPrefixes()
     {
         var tags = Enumerable.Range(1, 12)
