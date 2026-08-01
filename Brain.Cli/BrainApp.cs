@@ -217,11 +217,11 @@ internal sealed class BrainApp
             count = parsedCount;
         }
 
-        var query = JoinWords(words);
-        if (string.IsNullOrWhiteSpace(query))
+        if (words.Length == 0 || words.Any(string.IsNullOrWhiteSpace))
             throw new BrainUsageException("What should I recall?");
 
-        var search = BrainSearch.Search(m_store.LoadEntries(), query);
+        var queries = words.Select(x => x.Trim()).ToArray();
+        var search = BrainSearch.Search(m_store.LoadEntries(), queries);
         var matches = (count == null ? search : search.Take(count.Value)).ToArray();
 
         if (json)
@@ -757,7 +757,7 @@ internal sealed class BrainApp
             | --- | --- |
             | `brain <two or more words>` | Remember a thought |
             | `brain add <text>` | Remember a thought |
-            | `brain recall <query> [--count <number>]` | Search remembered thoughts |
+            | `brain recall <query> [<query> ...] [--count <number>]` | Search; multiple arguments are ANDed |
             | `brain recent [count]` | Show recent thoughts |
             | `brain people` | Show known people |
             | `brain tags` | Show known tags and entry counts |

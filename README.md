@@ -86,7 +86,7 @@ brain extract <entry-id> --to <folder>
 
 Attachments are limited to 10 MB each and stored once by content hash, even when several memories use the same file. When the final referencing memory is forgotten, Brain retains the attachment for 30 days before automatically pruning it after a successful Drive pull. Preview or run cleanup manually with `brain attachments prune --dry-run` and `brain attachments prune`.
 
-Recall returns every matching entry by default. An exact entry ID recalls that entry directly. Add `--count <number>` (or `-count <number>`) when you only want the highest-ranked matches. Output includes each entry's ID; use it to forget something:
+Recall returns every matching entry by default. An exact entry ID recalls that entry directly. Separate query arguments are ANDed, so `brain recall "new project" todo` requires both the flexible `new project` query and `todo` to match; `brain recall todo wip August` requires all three. Add `--count <number>` (or `-count <number>`) when you only want the highest-ranked matches. Output includes each entry's ID; use it to forget something:
 
 ```bash
 brain forget 88e961720efc3bcf 741abc98cc2d15e0
@@ -171,8 +171,8 @@ These hints are deterministic; Brain does not use AI to rewrite or reinterpret s
 ```text
 brain <text>                 Remember a thought
 brain add <text>             Remember a thought
-brain recall <query> [--count <number>]
-                             Search remembered thoughts
+brain recall <query> [<query> ...] [--count <number>]
+                             Search; multiple arguments are ANDed
 brain recent [count]         Show recent thoughts
 brain people                 Show known people
 brain tags                   Show known tags and entry counts

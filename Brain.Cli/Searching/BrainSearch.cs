@@ -16,6 +16,25 @@ namespace Brain.Cli.Searching;
 
 internal static class BrainSearch
 {
+    public static IEnumerable<BrainMatch> Search(IEnumerable<BrainEntry> entries, IReadOnlyList<string> queries)
+    {
+        var entryList = entries as IReadOnlyList<BrainEntry> ?? entries.ToArray();
+        if (queries.Count == 0)
+            return Array.Empty<BrainMatch>();
+        if (queries.Count == 1)
+            return Search(entryList, queries[0]);
+
+        var matchesByQuery = queries
+            .Select(query => Search(entryList, query).ToDictionary(x => x.Entry.Id, StringComparer.Ordinal))
+            .ToArray();
+
+        return entryList
+            .Where(entry => matchesByQuery.All(matches => matches.ContainsKey(entry.Id)))
+            .Select(entry => new BrainMatch(entry, matchesByQuery.Sum(matches => matches[entry.Id].Score)))
+            .OrderByDescending(match => match.Score)
+            .ThenByDescending(match => match.Entry.CreatedAt);
+    }
+
     public static IEnumerable<BrainMatch> Search(IEnumerable<BrainEntry> entries, string query)
     {
         var entryList = entries as IReadOnlyList<BrainEntry> ?? entries.ToArray();

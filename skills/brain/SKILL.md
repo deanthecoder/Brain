@@ -42,6 +42,8 @@ Treat "ask my brain", "check my brain", and "what does my brain know" as authori
 5. Include compact supporting entry IDs and dates when they help the user verify or act on the answer.
 6. If evidence is absent, weak, outdated, or contradictory, say so. Never fill gaps as though Brain contained the answer.
 
+When every criterion must occur in the same memory, pass them as separate arguments in one command; Brain ANDs separate query arguments. Keep a phrase together as one quoted argument, for example `brain recall "new project" todo --json`.
+
 Use `brain recent <count> --json`, `brain people --json`, `brain tags --json`, or `brain todos --json` when the request specifically concerns recency, people, tags, or todos.
 
 Entries can include an `attachments` array. When the user asks to use or retrieve an attachment, run `brain extract <entry-id> --to <folder> --json` and use the returned path. Do not extract attachments unnecessarily, and never overwrite an existing destination file.

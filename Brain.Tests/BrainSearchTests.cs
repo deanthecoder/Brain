@@ -97,6 +97,18 @@ public sealed class BrainSearchTests
         Assert.That(matches, Is.Empty);
     }
 
+    [Test]
+    public void GivenMultipleQueriesCheckEveryQueryMustMatch()
+    {
+        var all = Entry("all", "Todo: prepare the August WIP report");
+        var missingWip = Entry("missing-wip", "Todo: prepare the August report");
+        var missingAugust = Entry("missing-august", "Todo: prepare the WIP report");
+
+        var matches = BrainSearch.Search([all, missingWip, missingAugust], ["todo", "wip", "August"]).ToArray();
+
+        Assert.That(matches.Select(x => x.Entry.Id), Is.EqualTo(new[] { "all" }));
+    }
+
     private static BrainEntry Entry(
         string id,
         string text = "A remembered thought",

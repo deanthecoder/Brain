@@ -282,6 +282,23 @@ public sealed class BrainAppTests
     }
 
     [Test]
+    public void GivenMultipleRecallArgumentsCheckTheyAreAnded()
+    {
+        using var home = new TempDirectory();
+        var store = new BrainStore(home);
+        store.Append(Entry("both", "Plan the new project todo"));
+        store.Append(Entry("phrase", "Plan the new project"));
+        store.Append(Entry("todo-only", "An unrelated todo"));
+
+        var results = RunJson(
+            new BrainApp(store, _ => new TestSynchroniser { IsPullDue = false }),
+            ["recall", "new project", "todo", "--json"]);
+
+        Assert.That(results.EnumerateArray().Select(x => x.GetProperty("entry").GetProperty("id").GetString()),
+            Is.EqualTo(new[] { "both" }));
+    }
+
+    [Test]
     public void GivenMultipleForgetIdsCheckAllEntriesAreForgotten()
     {
         using var home = new TempDirectory();
@@ -414,6 +431,17 @@ public sealed class BrainAppTests
 
         return store;
     }
+
+    private static Brain.Cli.Models.BrainEntry Entry(string id, string text) => new(
+        id,
+        DateTimeOffset.UtcNow,
+        text,
+        null,
+        null,
+        Array.Empty<string>(),
+        Array.Empty<string>(),
+        Array.Empty<string>(),
+        Array.Empty<string>());
 
     private static JsonElement RunJson(BrainApp app, string[] args)
     {
