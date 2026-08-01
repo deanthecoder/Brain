@@ -63,7 +63,7 @@ Brain recognizes hashtags in remembered text as tags and removes them from the c
 
 1. Add the approved replacement text first with `brain add <text> --json`.
 2. Verify that the new entry succeeded and retain its ID.
-3. Forget the replaced entry IDs with `brain forget <id> --json`.
+3. Forget the replaced entry IDs with `brain forget <id> [<id> ...] --json`.
 4. Report the new ID and forgotten IDs.
 
 Never perform this replacement sequence without explicit approval. Apply only the numbered suggestions the user approves, and rerun `brain tags --json` afterward to report the resulting vocabulary when tags changed.
@@ -73,10 +73,10 @@ Never perform this replacement sequence without explicit approval. Apply only th
 Require an exact entry ID or explicit confirmation of the identified entry before running:
 
 ```text
-brain forget <id> --json
+brain forget <id> [<id> ...] --json
 ```
 
-Do not choose among ambiguous matches. Report the forgotten ID.
+Do not choose among ambiguous matches. Report the forgotten IDs.
 
 ## Privacy and failures
 

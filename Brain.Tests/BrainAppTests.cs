@@ -282,6 +282,25 @@ public sealed class BrainAppTests
     }
 
     [Test]
+    public void GivenMultipleForgetIdsCheckAllEntriesAreForgotten()
+    {
+        using var home = new TempDirectory();
+        var store = StoreMatchingEntries(home, 3);
+        var app = new BrainApp(store, _ => new TestSynchroniser { IsPullDue = false });
+
+        var results = RunJson(app, ["forget", "entry-0", "entry-2", "--json"]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(store.LoadEntries().Select(x => x.Id), Is.EqualTo(new[] { "entry-1" }));
+            Assert.That(results.EnumerateArray().Select(x => x.GetProperty("id").GetString()),
+                Is.EqualTo(new[] { "entry-0", "entry-2" }));
+            Assert.That(results.EnumerateArray().Select(x => x.GetProperty("forgotten").GetBoolean()),
+                Is.All.True);
+        });
+    }
+
+    [Test]
     public void GivenTagsCheckTableUsesColumnsWithoutHashPrefixes()
     {
         var tags = Enumerable.Range(1, 12)

@@ -89,7 +89,7 @@ Attachments are limited to 10 MB each and stored once by content hash, even when
 Recall returns every matching entry by default. An exact entry ID recalls that entry directly. Add `--count <number>` (or `-count <number>`) when you only want the highest-ranked matches. Output includes each entry's ID; use it to forget something:
 
 ```bash
-brain forget 88e961720efc3bcf
+brain forget 88e961720efc3bcf 741abc98cc2d15e0
 ```
 
 Forgotten entries are synchronized as tombstones, so another computer will not restore them.
@@ -173,7 +173,7 @@ brain attachments prune [--dry-run]
                              Prune attachments orphaned for 30 days
 brain todos                  Show remembered todos
 brain stats                  Show memory and storage statistics
-brain forget <id>            Forget an entry
+brain forget <id> [<id> ...] Forget one or more entries
 brain extract <id> [--to <folder>]
                              Extract an entry's attachments
 brain export <file>          Export active entries as JSON

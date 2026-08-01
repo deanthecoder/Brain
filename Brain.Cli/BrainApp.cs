@@ -363,17 +363,22 @@ internal sealed class BrainApp
 
     private int Forget(string[] args, bool json)
     {
-        if (args.Length != 1 || string.IsNullOrWhiteSpace(args[0]))
-            throw new BrainUsageException("Forget expects an entry ID.");
+        if (args.Length == 0 || args.Any(string.IsNullOrWhiteSpace))
+            throw new BrainUsageException("Forget expects one or more entry IDs.");
 
-        var id = args[0].Trim();
-        m_store.Forget(id);
+        var ids = args.Select(x => x.Trim()).ToArray();
+        foreach (var id in ids)
+            m_store.Forget(id);
         m_hasChanges = true;
 
         if (json)
-            WriteJson(new { id, forgotten = true });
+        {
+            var results = ids.Select(id => new { id, forgotten = true }).ToArray();
+            WriteJson(results.Length == 1 ? (object)results[0] : results);
+        }
         else
-            Console.WriteLine($"Forgotten {id}.");
+            foreach (var id in ids)
+                Console.WriteLine($"Forgotten {id}.");
 
         return 0;
     }
@@ -719,7 +724,7 @@ internal sealed class BrainApp
             | `brain attachments prune [--dry-run]` | Prune attachments orphaned for 30 days |
             | `brain todos` | Show remembered todos |
             | `brain stats` | Show memory and storage statistics |
-            | `brain forget <id>` | Forget an entry |
+            | `brain forget <id> [<id> ...]` | Forget one or more entries |
             | `brain extract <id> [--to <folder>]` | Extract an entry's attachments |
             | `brain export <file>` | Export active entries as JSON |
             | `brain path` | Show the storage path |
