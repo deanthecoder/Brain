@@ -22,7 +22,7 @@ internal static partial class BrainParser
 
         foreach (var knownPerson in knownPeople)
         {
-            if (ContainsWord(text, knownPerson))
+            if (!IsReservedPersonName(knownPerson) && ContainsWord(text, knownPerson))
                 people.Add(knownPerson);
         }
 
@@ -68,13 +68,16 @@ internal static partial class BrainParser
 
             name = name.Trim();
 
-            if (name.Length > 0 &&
-                !string.Equals(name, "file", StringComparison.OrdinalIgnoreCase))
+            if (name.Length > 0 && !IsReservedPersonName(name))
                 people.Add(name);
         }
 
         return people;
     }
+
+    private static bool IsReservedPersonName(string name) =>
+        string.Equals(name, "file", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "todo", StringComparison.OrdinalIgnoreCase);
 
     private static (string Context, string Reason) DetermineContext(string text, IReadOnlySet<string> references)
     {

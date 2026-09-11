@@ -155,9 +155,6 @@ internal sealed class BrainApp
             Console.WriteLine();
         }
 
-        if (entry.IsTodo)
-            Console.WriteLine("Todo: yes");
-
         foreach (var attachment in entry.Attachments)
             Console.WriteLine($"Attachment: {attachment.FileName} ({FormatSize(attachment.Size)})");
 
@@ -258,6 +255,7 @@ internal sealed class BrainApp
         var entries = m_store.LoadEntries()
             .OrderByDescending(x => x.CreatedAt)
             .Take(Math.Max(1, count))
+            .OrderBy(x => x.CreatedAt)
             .ToArray();
 
         if (json)

@@ -47,14 +47,14 @@ public sealed class BrainParserTests
     }
 
     [Test]
-    public void GivenTodoPersonCheckTodoIsNotRecognisedAsATodo()
+    public void GivenLegacyTodoPersonCheckTodoIsNotRecognisedAsAPerson()
     {
-        var analysis = BrainParser.Analyse("@todo Buy flowers for Erica", new HashSet<string>());
+        var analysis = BrainParser.Analyse("Buy flowers for Erica #todo", new HashSet<string>(["todo"]));
 
         Assert.Multiple(() =>
         {
-            Assert.That(analysis.IsTodo, Is.False);
-            Assert.That(analysis.People, Is.EquivalentTo(new[] { "todo" }));
+            Assert.That(analysis.IsTodo, Is.True);
+            Assert.That(analysis.People, Is.Empty);
         });
     }
 

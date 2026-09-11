@@ -181,17 +181,42 @@ public sealed class BrainAppTests
     {
         using var home = new TempDirectory();
         var store = new BrainStore(home);
+        store.Append(new Brain.Cli.Models.BrainEntry(
+            "legacy-entry",
+            DateTimeOffset.UtcNow.AddDays(-1),
+            "An old todo",
+            null,
+            null,
+            ["todo"],
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            Array.Empty<string>()));
         var app = new BrainApp(store);
 
-        var addResult = app.Run(["Buy", "flowers", "#todo"]);
+        var output = RunText(app, ["Buy", "flowers", "#todo"]);
         var todos = store.LoadEntries().Where(x => x.IsTodo).ToArray();
 
         Assert.Multiple(() =>
         {
-            Assert.That(addResult, Is.Zero);
             Assert.That(todos, Has.Length.EqualTo(1));
             Assert.That(todos[0].People, Is.Empty);
+            Assert.That(output, Does.Contain("Tags:").And.Contain("#todo"));
+            Assert.That(output, Does.Not.Contain("People: todo"));
+            Assert.That(output, Does.Not.Contain("Todo: yes"));
         });
+    }
+
+    [Test]
+    public void GivenRecentEntriesCheckMostRecentIsShownLast()
+    {
+        using var home = new TempDirectory();
+        var store = StoreMatchingEntries(home, 3);
+        var app = new BrainApp(store, _ => new TestSynchroniser { IsPullDue = false });
+
+        var results = RunJson(app, ["recent", "2", "--json"]);
+
+        Assert.That(results.EnumerateArray().Select(x => x.GetProperty("id").GetString()),
+            Is.EqualTo(new[] { "entry-1", "entry-2" }));
     }
 
     [Test]
