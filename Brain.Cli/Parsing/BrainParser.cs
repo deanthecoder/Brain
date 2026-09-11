@@ -75,7 +75,7 @@ internal static partial class BrainParser
         return people;
     }
 
-    private static bool IsReservedPersonName(string name) =>
+    internal static bool IsReservedPersonName(string name) =>
         string.Equals(name, "file", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "todo", StringComparison.OrdinalIgnoreCase);
 

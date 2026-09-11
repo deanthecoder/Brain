@@ -32,7 +32,7 @@ internal static class BrainSearch
             .Where(entry => matchesByQuery.All(matches => matches.ContainsKey(entry.Id)))
             .Select(entry => new BrainMatch(entry, matchesByQuery.Sum(matches => matches[entry.Id].Score)))
             .OrderByDescending(match => match.Score)
-            .ThenByDescending(match => match.Entry.CreatedAt);
+            .ThenBy(match => match.Entry.CreatedAt);
     }
 
     public static IEnumerable<BrainMatch> Search(IEnumerable<BrainEntry> entries, string query)
@@ -53,7 +53,7 @@ internal static class BrainSearch
             .Select(entry => new BrainMatch(entry, Score(entry, query, tokens, personFilter, referenceFilter, urlFilter, emailAddressFilter, tagFilter)))
             .Where(match => match.Score > 0)
             .OrderByDescending(match => match.Score)
-            .ThenByDescending(match => match.Entry.CreatedAt);
+            .ThenBy(match => match.Entry.CreatedAt);
     }
 
     private static int Score(BrainEntry entry, string query, string[] tokens, string personFilter, string referenceFilter, string urlFilter, string emailAddressFilter, string tagFilter)

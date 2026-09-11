@@ -195,6 +195,8 @@ public sealed class BrainAppTests
 
         var output = RunText(app, ["Buy", "flowers", "#todo"]);
         var todos = store.LoadEntries().Where(x => x.IsTodo).ToArray();
+        var todoJson = RunJson(app, ["todos", "--json"]);
+        var peopleJson = RunJson(app, ["people", "--json"]);
 
         Assert.Multiple(() =>
         {
@@ -203,6 +205,8 @@ public sealed class BrainAppTests
             Assert.That(output, Does.Contain("Tags:").And.Contain("#todo"));
             Assert.That(output, Does.Not.Contain("People: todo"));
             Assert.That(output, Does.Not.Contain("Todo: yes"));
+            Assert.That(todoJson[0].GetProperty("people").GetArrayLength(), Is.Zero);
+            Assert.That(peopleJson.GetArrayLength(), Is.Zero);
         });
     }
 

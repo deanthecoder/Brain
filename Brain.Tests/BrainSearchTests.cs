@@ -40,6 +40,18 @@ public sealed class BrainSearchTests
     }
 
     [Test]
+    public void GivenEquallyRelevantMatchesCheckMostRecentIsLast()
+    {
+        var newest = Entry("newest", "A MechRewired thought") with { CreatedAt = DateTimeOffset.UnixEpoch.AddDays(2) };
+        var oldest = Entry("oldest", "A MechRewired thought");
+        var middle = Entry("middle", "A MechRewired thought") with { CreatedAt = DateTimeOffset.UnixEpoch.AddDays(1) };
+
+        var matches = BrainSearch.Search([newest, oldest, middle], "mechrewired").ToArray();
+
+        Assert.That(matches.Select(x => x.Entry.Id), Is.EqualTo(new[] { "oldest", "middle", "newest" }));
+    }
+
+    [Test]
     public void GivenHashtagQueryCheckOnlyMatchingTagIsReturned()
     {
         var admin = Entry("admin") with { Tags = ["admin"] };

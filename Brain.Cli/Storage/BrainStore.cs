@@ -9,6 +9,7 @@
 // THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND.
 
 using Brain.Cli.Models;
+using Brain.Cli.Parsing;
 using DTC.Core.Extensions;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -138,7 +139,6 @@ internal sealed class BrainStore
     {
         return LoadEntries()
             .SelectMany(x => x.People)
-            .Where(x => !string.Equals(x, "file", StringComparison.OrdinalIgnoreCase))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -347,7 +347,9 @@ internal sealed class BrainStore
     {
         return entry with
         {
-            People = entry.People ?? Array.Empty<string>(),
+            People = (entry.People ?? Array.Empty<string>())
+                .Where(x => !BrainParser.IsReservedPersonName(x))
+                .ToArray(),
             References = entry.References ?? Array.Empty<string>(),
             Urls = entry.Urls ?? Array.Empty<string>(),
             EmailAddresses = entry.EmailAddresses ?? Array.Empty<string>(),

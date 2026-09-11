@@ -58,6 +58,32 @@ public sealed class BrainStoreTests
     }
 
     [Test]
+    public void GivenLegacyReservedPeopleCheckTheyAreNotExposed()
+    {
+        using var home = new TempDirectory();
+        var store = new BrainStore(home);
+        store.Append(new BrainEntry(
+            "legacy-people",
+            DateTimeOffset.UtcNow,
+            "A legacy todo",
+            null,
+            null,
+            ["Erica", "todo", "file"],
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            Array.Empty<string>()));
+
+        var entry = store.LoadEntries().Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(entry.People, Is.EqualTo(new[] { "Erica" }));
+            Assert.That(store.LoadPeople(), Is.EquivalentTo(new[] { "Erica" }));
+            Assert.That(store.LoadStats().PeopleCount, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public void GivenLegacyJsonLinesStoreCheckEntriesAreMigrated()
     {
         using var home = new TempDirectory();
