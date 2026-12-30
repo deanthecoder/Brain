@@ -17,7 +17,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="../skills/brain/SKILL.md" Link="skills/brain/SKILL.md" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../skills/brain/agents/openai.yaml" Link="skills/brain/agents/openai.yaml" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Google.Apis.Drive.v3" Version="1.75.0.4192" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.7" />
     <ProjectReference Include="..\DTC.Core\DTC.Core\DTC.Core.csproj" />
   </ItemGroup>
 

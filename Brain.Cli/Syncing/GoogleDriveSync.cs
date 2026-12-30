@@ -169,7 +169,7 @@ internal sealed class GoogleDriveSync : IBrainSynchroniser
         return PruneAttachments(service, ListEntries(service), dryRun);
     }
 
-    private DriveService CreateService(bool requireConnection = true)
+    internal DriveService CreateService(bool requireConnection = true)
     {
         if (requireConnection)
             EnsureConnected();

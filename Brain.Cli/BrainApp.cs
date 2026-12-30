@@ -11,6 +11,7 @@
 using Brain.Cli.Models;
 using Brain.Cli.Parsing;
 using Brain.Cli.Searching;
+using Brain.Cli.Sessions;
 using Brain.Cli.Storage;
 using Brain.Cli.Syncing;
 using DTC.Core.Markdown;
@@ -59,6 +60,9 @@ internal sealed class BrainApp
             m_hasChanges = false;
 
             var command = args[0].ToLowerInvariant();
+            if (command == "session")
+                return SessionCommands.Run(m_store, args[1..], offline, json);
+
             var synchroniser = m_syncFactory(m_store);
             var synchroniseAutomatically = !offline && command != "drive" && CanSynchroniseAutomatically(synchroniser);
             var syncFeedbackShown = false;
@@ -768,6 +772,11 @@ internal sealed class BrainApp
             | `brain extract <id> [--to <folder>]` | Extract an entry's attachments |
             | `brain export <file>` | Export active entries as JSON |
             | `brain path` | Show the storage path |
+            | `brain session save [--thread <id>] [--title <name>] [--messages-only]` | Hand off a Codex thread |
+            | `brain session status` | Check the current handoff revision |
+            | `brain session list` | List saved Codex sessions |
+            | `brain session restore <id> [--to <folder>]` | Restore a native Codex conversation |
+            | `brain session forget <id>` | Remove a saved session |
             | `brain drive connect` | Connect a Google Drive account |
             | `brain drive sync` | Sync entries with Google Drive |
             | `brain drive status` | Show Google Drive connection status |
@@ -811,7 +820,7 @@ internal sealed class BrainApp
 
     private static bool IsHelp(string arg) => arg is "-h" or "--help" or "help";
 
-    private static bool RemoveFlag(string[] args, out string[] remaining, params string[] flags)
+    internal static bool RemoveFlag(string[] args, out string[] remaining, params string[] flags)
     {
         var found = false;
         var kept = new List<string>();
@@ -828,7 +837,7 @@ internal sealed class BrainApp
         return found;
     }
 
-    private static string RemoveOption(string[] args, out string[] remaining, params string[] options)
+    internal static string RemoveOption(string[] args, out string[] remaining, params string[] options)
     {
         var value = default(string);
         var kept = new List<string>();

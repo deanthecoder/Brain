@@ -110,6 +110,26 @@ brain export brain-backup.json
 
 The JSON export includes attachment metadata and hashes, but not the binary attachment blobs. Connected attachments remain backed up in Brain's private Google Drive application-data folder.
 
+## Hand off a Codex conversation
+
+With the updated Brain CLI and skill on both machines, say **"Save this session to my brain"** on one computer. In a new Codex chat on the other, say **"Resume my last session from Windows"**. Select the returned conversation in the destination project's sidebar. There is no background service.
+
+Connect Brain to the same Google account on each device. Use a recent Codex app with its bundled CLI or put `codex` on your path. Check `brain --offline --help` for `session save` before using the commands. Older builds can interpret an unknown command as an ordinary memory.
+
+```sh
+brain session save
+brain session list --json
+brain session restore <id> --to <local-project-folder>
+brain session status
+brain session forget <id>
+```
+
+- Save uses `CODEX_THREAD_ID` by default. You can also use `--thread <uuid>` or override the title with `--title <title>`. The snapshot stops at the last completed response, excluding the in-progress save request. Use `--messages-only` to omit tool calls and their outputs. Messages and tool output may contain sensitive material. Only save conversations you can share with the connected Google account. Review your project's data handling requirements.
+- Restore looks for the matching Git origin and project subfolder in the current folder and registered Codex projects. If the repo is missing, the skill can offer to clone it. Brain reports the branch, commit, uncommitted work and known commits ahead of upstream. It transfers no checkout or unpushed changes. External files and videos must already be available on the destination.
+- Each import creates a native Codex fork with a new local ID and an archived parent that supplies the earlier turns. Keep that parent. Existing conversations stay intact. Restoring the same saved revision reuses the existing local thread. If another computer has published a newer revision, saving an older copy preserves both under separate IDs. Use an exact revision from the JSON list if simultaneous saves share an ID.
+- Brain stores compressed, content-addressed blocks separately from ordinary entries in Google Drive's private app data. It retains up to 50,000,000 bytes of distinct inline images per conversation, most recently referenced first. A tiny placeholder replaces an omitted image. No linked media is uploaded separately. Original local sessions are unchanged. Ordinary memory sync and export exclude sessions. `--offline` uses a separate local store, not an upload queue.
+- This feature depends on Codex's evolving local rollout format and app-server protocol. It excludes private reasoning, source instructions and runtime settings. It does not transfer sign-in credentials or override workspace policies. Use a non-sensitive test thread when trying a new Codex version or account.
+
 ## Sync with Google Drive
 
 Connect each computer once:
@@ -142,7 +162,9 @@ The included Codex skill recognizes the phrase **"my brain"**. Once installed, t
 - "Remember in my brain that Erica owns PLAT-123."
 - "Review my brain and suggest duplicates or unclear memories."
 
-Ask Codex to install the public skill directly from this repository:
+Brain 1.4 includes the matching skill next to the CLI. To install or update it, ask Codex to copy the bundled skill into `~/.codex/skills/brain`, preserving any local customizations. On macOS the source is `/usr/local/lib/brain/skills/brain`. On Windows it is `skills\brain` under the Brain installation folder. Start a new chat after updating.
+
+You can also install the public skill from this repository:
 
 > Install the Brain skill from `https://github.com/deanthecoder/Brain/tree/main/skills/brain`.
 
